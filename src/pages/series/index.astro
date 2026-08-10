@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getSeriesMeta } from '../../series.config';
+
+// 收集所有文章里出现的专栏
+const posts = await getCollection('blog', ({ data }) => !data.draft && !!data.series);
+const seriesNames = [...new Set(posts.map((p) => p.data.series!))].sort(
+  (a, b) => (getSeriesMeta(a)?.order ?? 99) - (getSeriesMeta(b)?.order ?? 99)
+);
+---
+
+<BaseLayout title="专栏" description="系列学习笔记专栏">
+  <h1 class="page-title">📚 专栏</h1>
+  <p class="page-desc">成体系的系列学习笔记</p>
+
+  {seriesNames.length > 0 ? (
+    <div class="project-grid">
+      {seriesNames.map((name) => {
+        const meta = getSeriesMeta(name);
+        const count = posts.filter((p) => p.data.series === name).length;
+        return (
+          <a class="project-card" href={`${import.meta.env.BASE_URL}series/${name}/`} style="color:inherit">
+            <h3 class="project-card__title">{meta?.title ?? name}</h3>
+            {meta && <p class="project-card__desc">{meta.description}</p>}
+            <span class="tag">{count} 篇文章</span>
+          </a>
+        );
+      })}
+    </div>
+  ) : (
+    <div class="empty">还没有专栏，给文章加上 <code>series</code> 字段即可创建。</div>
+  )}
+</BaseLayout>

@@ -502,6 +502,14 @@ img {
   margin: 2em 0;
 }
 
+/* KaTeX 公式：允许横向滚动，避免溢出 */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+  margin: 1.2em 0;
+}
+
 /* ============ 关于页 / 通用内容 ============ */
 .page-title {
   font-size: 32px;

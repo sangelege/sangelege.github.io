@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { getSeriesMeta } from '../../series.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft && !!data.series);
+  const names = [...new Set(posts.map((p) => p.data.series!))];
+  return names.map((name) => ({
+    params: { series: name },
+    props: { name },
+  }));
+}
+
+const { name } = Astro.props;
+const meta = getSeriesMeta(name);
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.series === name)).sort(
+  (a, b) => (a.data.seriesOrder ?? 99) - (b.data.seriesOrder ?? 99) ||
+    b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title={meta?.title ?? name} description={meta?.description}>
+  <h1 class="page-title">📚 {meta?.title ?? name}</h1>
+  {meta && <p class="page-desc">{meta.description}</p>}
+  <p class="page-desc" style="font-size:14px">共 {posts.length} 篇 · 建议按顺序阅读</p>
+
+  {posts.length > 0 ? (
+    <div class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  ) : (
+    <div class="empty">该专栏还没有文章。</div>
+  )}
+</BaseLayout>

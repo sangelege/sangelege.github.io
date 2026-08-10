@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getSeriesMeta } from '../series.config';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -8,6 +9,7 @@ interface Props {
 const { post } = Astro.props;
 const { id, data } = post;
 const base = import.meta.env.BASE_URL;
+const seriesMeta = data.series ? getSeriesMeta(data.series) : undefined;
 
 function formatDate(date: Date) {
   return date.toLocaleDateString('zh-CN', {
@@ -20,6 +22,11 @@ function formatDate(date: Date) {
 
 <a class="post-card" href={`${base}blog/${id}/`}>
   <div class="post-card__meta">
+    {data.series && (
+      <a class="tag" href={`${base}series/${data.series}/`} style="font-weight:600">
+        📚 {seriesMeta?.title ?? data.series}
+      </a>
+    )}
     <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
     {data.tags.length > 0 && (
       <span class="tag-row">

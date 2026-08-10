@@ -14,6 +14,10 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     // 标签，如 ['JavaScript', '算法']
     tags: z.array(z.string()).default([]),
+    // 所属专栏（可选），如 'zero-to-hero'
+    series: z.string().optional(),
+    // 在专栏内的顺序（可选），数字越小越靠前
+    seriesOrder: z.number().optional(),
     // 是否草稿（草稿不会出现在列表中）
     draft: z.boolean().default(false),
   }),
