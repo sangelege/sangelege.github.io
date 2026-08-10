@@ -161,10 +161,15 @@ interface Settings {
 }
 
 function loadSettings(): Settings {
+  const defaults: Settings = {
+    token: '',
+    repo: 'sangelege/sangelege.github.io',
+    branch: 'main',
+  };
   try {
-    return JSON.parse(localStorage.getItem('blog-admin') || '{}');
+    return { ...defaults, ...JSON.parse(localStorage.getItem('blog-admin') || '{}') };
   } catch {
-    return { token: '', repo: 'sangelege/sangelege.github.io', branch: 'main' };
+    return defaults;
   }
 }
 
@@ -195,8 +200,12 @@ function toast(msg: string, isError = false) {
   (el as any)._t = setTimeout(() => el!.classList.remove('show'), 4000);
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function escapeHtml(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function renderMarkdown(md: string): string {
