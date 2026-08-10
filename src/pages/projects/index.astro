@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
+---
+
+<BaseLayout title="项目" description="我的项目作品集">
+  <h1 class="page-title">🚀 项目</h1>
+  <p class="page-desc">共 {projects.length} 个项目 · 一些练手与实践的作品</p>
+
+  {projects.length > 0 ? (
+    <div class="project-grid">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  ) : (
+    <div class="empty">还没有项目，去 <code>src/content/projects/</code> 添加吧！</div>
+  )}
+</BaseLayout>

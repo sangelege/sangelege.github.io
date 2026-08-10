@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+
+const statusLabel: Record<string, string> = {
+  active: '进行中',
+  done: '已完成',
+  archived: '已归档',
+};
+---
+
+<div class="project-card">
+  <span class={`project-status project-status--${data.status}`}>
+    {statusLabel[data.status]}
+  </span>
+  {data.demo ? (
+    <a class="project-card__title" href={data.demo} target="_blank" rel="noopener">
+      {data.title}
+    </a>
+  ) : (
+    <h3 class="project-card__title">{data.title}</h3>
+  )}
+  {data.description && <p class="project-card__desc">{data.description}</p>}
+  {data.tech.length > 0 && (
+    <div class="tag-row project-card__tech">
+      {data.tech.map((t) => (
+        <span class="tag">{t}</span>
+      ))}
+    </div>
+  )}
+  <div class="project-card__links">
+    {data.repo && (
+      <a href={data.repo} target="_blank" rel="noopener">
+        GitHub 仓库 ↗
+      </a>
+    )}
+    {data.demo && (
+      <a href={data.demo} target="_blank" rel="noopener">
+        在线预览 ↗
+      </a>
+    )}
+  </div>
+</div>

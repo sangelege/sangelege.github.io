@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts
+    .filter((post) => post.id !== '')
+    .map((post) => ({
+      params: { slug: post.id },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { data } = post;
+const base = import.meta.env.BASE_URL;
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article class="post">
+    <header class="post__header">
+      <h1 class="post__title">{data.title}</h1>
+      <div class="post__meta">
+        <time datetime={data.pubDate.toISOString()}>🕐 {formatDate(data.pubDate)}</time>
+        {data.updatedDate && (
+          <span>更新于 {formatDate(data.updatedDate)}</span>
+        )}
+        {data.tags.length > 0 && (
+          <span class="tag-row">
+            {data.tags.map((tag) => <span class="tag">{tag}</span>)}
+          </span>
+        )}
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <p style="margin-top:48px">
+      <a href={`${base}blog/`}>← 返回学习笔记列表</a>
+    </p>
+  </article>
+</BaseLayout>

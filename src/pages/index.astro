@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../site.config';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => b.data.order - a.data.order);
+
+const latestPosts = posts.slice(0, 3);
+const featuredProjects = projects.slice(0, 4);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout>
+  <section class="hero">
+    {siteConfig.avatar && <img class="avatar" src={`${base}${siteConfig.avatar}`} alt={siteConfig.author} />}
+    <h1>
+      Hi，我是 {siteConfig.author}
+      <span style="font-size:0.9em">👋</span>
+    </h1>
+    <p>{siteConfig.bio}</p>
+    {siteConfig.socials.length > 0 && (
+      <p style="margin-top:20px">
+        {siteConfig.socials.map((s, i) => (
+          <>
+            {i > 0 && <span style="color:var(--text-secondary)"> · </span>}
+            <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+              {s.label}
+            </a>
+          </>
+        ))}
+      </p>
+    )}
+  </section>
+
+  <section>
+    <h2 class="section-title">
+      <span>📝 最新笔记</span>
+      <a class="more" href={`${base}blog/`}>查看全部 →</a>
+    </h2>
+    {latestPosts.length > 0 ? (
+      <div class="post-list">
+        {latestPosts.map((post) => <PostCard post={post} />)}
+      </div>
+    ) : (
+      <div class="empty">还没有文章，去 <code>src/content/blog/</code> 添加第一篇吧！</div>
+    )}
+  </section>
+
+  <section>
+    <h2 class="section-title">
+      <span>🚀 项目</span>
+      <a class="more" href={`${base}projects/`}>查看全部 →</a>
+    </h2>
+    {featuredProjects.length > 0 ? (
+      <div class="project-grid">
+        {featuredProjects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    ) : (
+      <div class="empty">还没有项目，去 <code>src/content/projects/</code> 添加吧！</div>
+    )}
+  </section>
+</BaseLayout>

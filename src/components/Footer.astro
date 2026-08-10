@@ -1,0 +1,22 @@
+---
+import { siteConfig } from '../site.config';
+---
+
+<footer class="site-footer">
+  <div>
+    {siteConfig.footerText}
+    {siteConfig.socials.length > 0 && (
+      <span>
+        {' · '}
+        {siteConfig.socials.map((s, i) => (
+          <span>
+            {i > 0 && ' / '}
+            <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+              {s.label}
+            </a>
+          </span>
+        ))}
+      </span>
+    )}
+  </div>
+</footer>

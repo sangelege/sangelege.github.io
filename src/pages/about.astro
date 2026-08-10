@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+---
+
+<BaseLayout title="关于" description="关于我">
+  <h1 class="page-title">👋 关于我</h1>
+  <p class="page-desc">{siteConfig.bio}</p>
+
+  <div class="about-card">
+    <h2>🧭 我在做什么</h2>
+    <ul>
+      <li>学习 <strong>前端 / 后端 / 算法</strong> 等知识，并把笔记沉淀到博客</li>
+      <li>动手做各种小项目，在实践中巩固所学</li>
+      <li>持续探索，保持好奇心</li>
+    </ul>
+  </div>
+
+  <div class="about-card">
+    <h2>📮 联系我</h2>
+    <ul>
+      {siteConfig.socials.map((s) => (
+        <li>
+          <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+            {s.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p style="margin-bottom:0">
+      也欢迎通过博客的
+      <a href="/blog/">学习笔记</a> 和 <a href="/projects/">项目</a> 页面了解我的动态。
+    </p>
+  </div>
+</BaseLayout>
